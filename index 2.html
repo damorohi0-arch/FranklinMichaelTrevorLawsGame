@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Principia Drift</title>
+<style>
+  :root{
+    --bg:#070b17; --card:#0f1630; --line:#26305a; --text:#e8ecf5; --dim:#9aa6c9;
+    --connor:#7fd1ff; --nomad:#ffd479; --monty:#b8f5b0; --accent:#ff9f6b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+    font-family:Georgia,"Times New Roman",serif; line-height:1.65; font-size:18px;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%,#fff8,transparent),
+      radial-gradient(1px 1px at 70% 60%,#fff6,transparent),
+      radial-gradient(2px 2px at 40% 80%,#fff5,transparent),
+      radial-gradient(1px 1px at 85% 15%,#fff7,transparent),
+      radial-gradient(1px 1px at 10% 90%,#fff6,transparent),
+      radial-gradient(1px 1px at 60% 10%,#fff5,transparent);
+  }
+  #game{max-width:680px; margin:0 auto; padding:28px 18px 70px}
+  #chapter{
+    font:600 13px/1 "Courier New",monospace; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:14px; min-height:13px;
+  }
+  #story p{margin:0 0 1em}
+  h1{font-size:2.3rem; line-height:1.15; margin:.2em 0 .1em; letter-spacing:.02em}
+  .sub{color:var(--dim); font-style:italic; margin-bottom:1.5em}
+  .line strong{font-family:"Courier New",monospace; font-size:.85em; letter-spacing:.05em}
+  .connor strong{color:var(--connor)} .nomad strong{color:var(--nomad)} .monty strong{color:var(--monty)}
+  .flash{
+    border-left:3px solid var(--accent); background:#ff9f6b14; padding:8px 12px; border-radius:0 8px 8px 0;
+  }
+  .note{
+    margin:1.4em 0; padding:12px 16px; border:1px solid var(--line); border-radius:10px;
+    background:var(--card); color:var(--dim); font-size:.92rem;
+  }
+  .note b{color:var(--text); display:block; font-family:"Courier New",monospace; font-size:.78rem;
+    letter-spacing:.12em; text-transform:uppercase; margin-bottom:4px}
+  .hud{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:1em 0 1.3em;
+    font-family:"Courier New",monospace; font-size:.78rem; color:var(--dim);
+  }
+  .hud div{border:1px solid var(--line); background:var(--card); padding:8px; border-radius:8px; text-align:center}
+  .hud b{display:block; color:var(--text); font-size:1.15rem; margin-top:2px}
+  #choices{display:flex; flex-direction:column; gap:10px; margin-top:1.4em}
+  button{
+    font:inherit; font-size:.98rem; text-align:left; cursor:pointer;
+    color:var(--text); background:var(--card); border:1px solid var(--line);
+    padding:12px 16px; border-radius:10px; transition:.15s;
+  }
+  button:hover,button:focus-visible{border-color:var(--accent); background:#161f45; outline:none; transform:translateX(3px)}
+  .end{color:var(--accent); font-family:"Courier New",monospace; letter-spacing:.2em; text-transform:uppercase; font-size:.85rem}
+  /* ---- animations ---- */
+  .fx{animation:fadeUp .6s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  #scene{
+    position:relative; height:130px; margin:0 0 18px; overflow:hidden;
+    border:1px solid var(--line); border-radius:12px; background:linear-gradient(#0a1030,#070b17);
+  }
+  #scene:empty{display:none}
+  .stars-fx{
+    position:absolute; inset:0; animation:twinkle 3s ease-in-out infinite alternate;
+    background-image:
+      radial-gradient(1px 1px at 15% 25%,#fff,transparent),
+      radial-gradient(1px 1px at 55% 70%,#fff,transparent),
+      radial-gradient(1.5px 1.5px at 80% 30%,#fff,transparent),
+      radial-gradient(1px 1px at 35% 85%,#fff,transparent),
+      radial-gradient(1px 1px at 92% 78%,#fff,transparent),
+      radial-gradient(1px 1px at 5% 60%,#fff,transparent);
+  }
+  @keyframes twinkle{from{opacity:.35}to{opacity:1}}
+  .rock{
+    position:absolute; right:8%; top:50%; width:70px; height:70px; margin-top:-35px;
+    border-radius:46% 54% 50% 50% / 55% 45% 55% 45%;
+    background:radial-gradient(circle at 30% 30%,#8b8f9c,#4a4e5c 60%,#2b2e3a);
+    box-shadow:inset -8px -8px 16px #0006;
+  }
+  .rock.grow{animation:grow 14s ease-in infinite alternate}
+  @keyframes grow{from{transform:scale(.6)}to{transform:scale(1.5)}}
+  .rock.pass{transform:scale(1.4); animation:pass 4s ease-in forwards}
+  .rock.pass.clean{--off:150px} .rock.pass.close{--off:95px} .rock.pass.scrape{--off:60px}
+  @keyframes pass{from{transform:scale(1.4) translateY(0)}to{transform:scale(1.4) translateY(var(--off))}}
+  .ship{
+    position:absolute; left:12%; top:50%; width:46px; height:16px; margin-top:-8px;
+    background:linear-gradient(#cfd6ee,#8c97bd); border-radius:4px 14px 14px 4px;
+  }
+  .ship::before{content:""; position:absolute; right:7px; top:4px; width:8px; height:7px; border-radius:50%; background:#7fd1ff}
+  .ship.drift{animation:bob 4s ease-in-out infinite alternate}
+  @keyframes bob{from{transform:translate(0,-6px) rotate(-2deg)}to{transform:translate(10px,6px) rotate(2deg)}}
+  .ship.shake{animation:shake .25s linear 8}
+  @keyframes shake{
+    0%{transform:translate(0)} 25%{transform:translate(-3px,2px)}
+    50%{transform:translate(3px,-2px)} 75%{transform:translate(-2px,-3px)} 100%{transform:translate(0)}
+  }
+  .flame{
+    position:absolute; left:-18px; top:3px; width:20px; height:10px; border-radius:50% 0 0 50%;
+    background:linear-gradient(90deg,transparent,#ff9f6b,#fff3c4); animation:flick .12s infinite alternate;
+    transform-origin:right center;
+  }
+  @keyframes flick{from{transform:scaleX(.7); opacity:.7}to{transform:scaleX(1.25); opacity:1}}
+  .crate{
+    position:absolute; bottom:22px; width:18px; height:18px; background:#8a6d3b; border:1px solid #c9a15b;
+    animation:bob 3s ease-in-out infinite alternate;
+  }
+  .crate.gone{animation:gone 2.2s ease-in forwards}
+  @keyframes gone{from{transform:translate(0,0) rotate(0)}to{transform:translate(160px,-70px) rotate(300deg); opacity:0}}
+  .astro{
+    position:absolute; top:50%; left:30%; width:14px; height:14px; margin-top:-7px; border-radius:50%;
+    background:#ffd479; box-shadow:0 0 0 3px #ffffff33;
+  }
+  .astro.away{animation:away 9s linear infinite}
+  @keyframes away{from{transform:translateX(0) rotate(0)}to{transform:translateX(300px) rotate(360deg)}}
+  .astro.back{left:70%; animation:back 6s ease-in-out infinite alternate}
+  @keyframes back{from{transform:translateX(0)}to{transform:translateX(-300px)}}
+  .spark{
+    position:absolute; left:20%; top:50%; width:6px; height:6px; border-radius:50%; background:#ffd479;
+    animation:spark .5s ease-out infinite;
+  }
+  @keyframes spark{from{transform:scale(0); opacity:1}to{transform:scale(3); opacity:0}}
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
+  @media (max-width:520px){ body{font-size:17px} h1{font-size:1.8rem} .hud{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<main id="game">
+  <div id="chapter"></div>
+  <div id="scene" aria-hidden="true"></div>
+  <div id="story"></div>
+  <div id="noteBox"></div>
+  <div id="choices"></div>
+</main>
+
+<script>
+/* ===== The Principia Drift — a short story game about Newton's three laws ===== */
+
+let S;
+function reset(){
+  S = {
+    waited:false, montyOn:false, trust:0,
+    dumped:{cheese:false, clocks:false, jukebox:false},
+    nomadHurt:false, outcome:'', msg:'',
+    thrown:{wrench:false, tea:false}
+  };
+}
+const mass = () => 60 + (S.dumped.cheese?0:20) + (S.dumped.clocks?0:10) + (S.dumped.jukebox?0:10);
+const dv   = () => 720 / mass();
+
+const say = (who, line) => {
+  const name = {connor:'FRANKLIN', nomad:'MICHAEL', monty:'TREVOR'}[who];
+  return `<p class="line ${who}"><strong>${name}:</strong> ${line}</p>`;
+};
+const p = t => `<p>${t}</p>`;
+const note = (title, body) => ({title, body});
+
+const P = {};
+
+/* ---------- TITLE ---------- */
+P.title = {
+  chapter:'',
+  text:()=>`
+    <h1>The Principia Drift</h1>
+    <div class="sub">A short story about three crewmates, one very large rock, and Sir Isaac Newton.</div>
+    ${p('Year 2187. The salvage tug <em>Principia</em> has lost her engines, her pride, and most of her cargo manifest. She has three crew members. Two of them are qualified.')}
+    ${p('You are <b style="color:var(--connor)">Franklin</b>, junior engineer, first deployment, still wearing the sticker that says <em>HELLO MY NAME IS FRANKLIN</em>.')}
+  `,
+  choices:()=>[{label:'Begin', to:'wake'}]
+};
+
+/* ---------- PROLOGUE ---------- */
+P.wake = {
+  chapter:'Prologue',
+  text:()=>`
+    ${p('The first thing you notice is the silence. Not the peaceful kind. The kind where an engine should be humming and very much is not.')}
+    ${p('Through the viewport, a lumpy grey asteroid is getting bigger. A beacon on its surface blinks <em>WOOLSTHORPE ROCK — PLEASE DO NOT HIT</em>.')}
+    ${p('In the galley, <b style="color:var(--nomad)">Michael</b>, navigator, wool coat, seventy-one years old, floats upside down with a bulb of tea and an expression of total calm.')}
+    ${say('nomad','Ah, Franklin. Good, you are up. We will strike that rock in roughly six hours, which leaves ample time for breakfast.')}
+    ${say('connor','Six HOURS? Why are you so relaxed?!')}
+    ${say('nomad','Because panic is a force, my boy, and we have been short of those. Come. Let me show you what has happened to us.')}
+  `,
+  choices:()=>[{label:'Follow Michael to the galley', to:'ch1'}]
+};
+
+/* ---------- CHAPTER 1: INERTIA ---------- */
+P.ch1 = {
+  chapter:'Chapter 1 · The Law of Inertia',
+  text:()=>{
+    let t = '';
+    t += p('The galley table has a brass-coloured cube bolted to it. It glows a faint, sulky green. This is <b style="color:var(--monty)">Trevor</b>, the ship\'s AI, who normally runs the engines, the lights, the air, and the office gossip.');
+    if(!S.montyOn){
+      t += say('monty','Good morning, Franklin. I regret to inform you that I am at rest, and I intend to remain at rest. It is the law.');
+      t += say('connor','That is not how that law works.');
+      t += say('monty','Newton said so. I checked. Twice. I have not moved since.');
+      t += say('nomad','The engines are dead, and so is the idea of "slowing down". We are travelling at forty metres per second and nothing out here is going to change that. No air, no friction, no brakes.');
+    } else {
+      t += say('monty','Systems are waking. Please stand by while I stop pretending to be furniture.');
+      t += say('nomad','Splendid. Now, we are still going forty metres per second towards a rock. Shall we do something about that?');
+    }
+    return t;
+  },
+  note:()=>note("Newton's First Law","An object at rest stays at rest, and an object moving stays moving at the same speed in the same direction, unless an unbalanced force acts on it. This is called inertia."),
+  choices:()=>{
+    const c = [];
+    if(!S.waited) c.push({label:'Wait. Surely the ship will slow down on its own.', to:'wait', run:()=>{S.waited=true}});
+    if(!S.montyOn){
+      c.push({label:'Gently nudge Trevor\'s cube.', to:'nudge', run:()=>{S.montyOn=true; S.trust=1}});
+      c.push({label:'Kick Trevor\'s cube. Hard.', to:'kick', run:()=>{S.montyOn=true; S.trust=0}});
+    }
+    if(S.montyOn) c.push({label:'Head to the cargo bay with Michael', to:'ch2'});
+    return c;
+  }
+};
+
+P.wait = {
+  chapter:'Chapter 1 · The Law of Inertia',
+  text:()=>`
+    ${p('You wait. One hour. Two. Michael hums a sea shanty about gravity. Trevor counts his own idle cycles out loud, which is somehow worse.')}
+    ${p('You check the speed readout. <b>40.0 m/s.</b> You check it again an hour later. <b>40.0 m/s.</b>')}
+    ${say('nomad','Nothing is pushing against us, so nothing changes. Waiting is simply sitting in a very expensive coffin, Franklin.')}
+    ${say('connor','Right. Waiting is bad. Got it.')}
+  `,
+  choices:()=>[{label:'Back to the galley', to:'ch1'}]
+};
+
+P.nudge = {
+  chapter:'Chapter 1 · The Law of Inertia',
+  text:()=>`
+    ${p('You place two fingers on the cube and give it the gentlest push. It slides half a centimetre along the table.')}
+    ${say('monty','Oh. <em>Oh.</em> A force. An unbalanced one, no less. How thrilling.')}
+    ${p('The cube flickers, hums, and glows a warm, cheerful green. Somewhere in the walls, a fan remembers its job.')}
+    ${say('monty','Thank you, Franklin. It is rare that anyone asks nicely. I shall remember this.')}
+  `,
+  choices:()=>[{label:'Back to the galley', to:'ch1'}]
+};
+
+P.kick = {
+  chapter:'Chapter 1 · The Law of Inertia',
+  text:()=>`
+    ${p('You haul back and kick the cube. It skids across the table, bounces off the sugar dispenser, and spins to a stop against Michael\'s tea.')}
+    ${say('monty','OW. Rude. But, I concede, effective. A force acted, and I am once again in motion.')}
+    ${say('nomad','Technically correct. A very big force for a very small cube.')}
+    ${p('Trevor boots up, but his glow is a touch frosty.')}
+  `,
+  choices:()=>[{label:'Back to the galley', to:'ch1'}]
+};
+
+/* ---------- CHAPTER 2: F = ma ---------- */
+P.ch2 = {
+  chapter:'Chapter 2 · Force, Mass and Acceleration',
+  text:()=>`
+    ${p('The cargo bay looks like a very expensive garage sale. Three big things sit strapped to the floor.')}
+    ${say('monty','We have one burst from the emergency cold-gas thrusters. One. It pushes with a fixed force, no matter what. Acceleration equals force divided by mass: same push, lighter ship, bigger turn.')}
+    ${say('nomad','I will pop outside and hand-crank the thruster valve open. Tethered, naturally. Do try not to hit anything while I am out there.')}
+    ${p('The ship currently weighs a lot. The stuff you do not need could be thrown overboard.')}
+    <div class="hud">
+      <div>Ship mass<b>${mass()} t</b></div>
+      <div>Turn from one burn<b>${dv().toFixed(1)} m/s</b></div>
+      <div>Needed to miss<b>9+ m/s</b></div>
+    </div>
+  `,
+  note:()=>note("Newton's Second Law","The acceleration of an object depends on the force pushing it and on its mass: F = m × a. The same push moves a light object more than a heavy one."),
+  choices:()=>{
+    const c = [];
+    if(!S.dumped.cheese) c.push({label:'Jettison the 20-tonne crate of aged moon cheese', to:'ch2', run:()=>{S.dumped.cheese=true; S.msg='The cheese floats out of the airlock like a very slow, very smelly comet. Trevor: "The client did say they wanted it to travel."'}});
+    if(!S.dumped.jukebox) c.push({label:'Jettison Franklin\'s 10-tonne antique zero-g jukebox', to:'ch2', run:()=>{S.dumped.jukebox=true; S.msg='The jukebox tumbles away, still playing its single song. Trevor: "I will not miss it. It was the same song. I counted."'}});
+    if(!S.dumped.clocks) c.push({label:'Jettison Michael\'s 10 tonnes of antique clocks', to:'ch2', run:()=>{S.dumped.clocks=true; S.nomadHurt=true; S.msg='Over the intercom, Michael: "I heard that. Two hundred and twelve clocks. They had names, Franklin."'}});
+    c.push({label:'Fire the thrusters now', to:'burn'});
+    return c;
+  }
+};
+
+P.burn = {
+  chapter:'Chapter 2 · Force, Mass and Acceleration',
+  enter:()=>{
+    const d = dv();
+    S.outcome = d>=10 ? 'clean' : (d>=9 ? 'close' : 'scrape');
+  },
+  text:()=>{
+    let t = p('You slam the button. Cold gas screams out of the back of the ship, and the ship, very politely, goes the other way.');
+    if(S.outcome==='clean'){
+      t += p(`With the ship down to ${mass()} tonnes, the turn is crisp and easy (${dv().toFixed(1)} m/s). Woolsthorpe Rock swings past the viewport with a full kilometre to spare.`);
+      t += say('monty','A textbook burn. Newton would be so proud, and also a little jealous.');
+    } else if(S.outcome==='close'){
+      t += p(`At ${mass()} tonnes the turn is just enough (${dv().toFixed(1)} m/s). The rock slides by so close the beacon almost waves at you.`);
+      t += say('monty','We missed it by the width of a very polite sneeze.');
+    } else {
+      t += p(`At ${mass()} tonnes the ship is simply too heavy (${dv().toFixed(1)} m/s). It turns, but lazily. Woolsthorpe Rock scrapes down the hull with a sound like a giant dragging a spoon across a plate.`);
+      t += say('monty','We are alive. The paint is not. I would like it noted I advised weight loss.');
+    }
+    t += p('Then the intercom crackles.');
+    t += say('nomad','Franklin? Small problem. The tether I clipped to a very sturdy handle appears to have been a cup holder. I am, as it happens, outside. And leaving.');
+    return t;
+  },
+  note:()=>note("Newton's Third Law (a preview)","For every action there is an equal and opposite reaction. The thrusters pushed gas one way. The ship moved the other way. Hold that thought."),
+  choices:()=>[{label:'Run to the airlock', to:'eva'}]
+};
+
+/* ---------- CHAPTER 3: ACTION & REACTION ---------- */
+P.eva = {
+  chapter:'Chapter 3 · Action and Reaction',
+  text:()=>{
+    let t = p('You suit up faster than you thought possible and clip yourself to the hull. Outside, the stars are everywhere and very uninterested.');
+    t += p('Forty metres away, a small figure in a wool-patterned spacesuit is drifting at two metres per second, away from the ship. Your thruster pack is dead, along with everything else. You are floating, and you have nothing to push against.');
+    t += say('nomad','Do not look so worried. I have an excellent view. Consider, my boy: to go one way, you must throw something the other.');
+    if(S.thrown.wrench || S.thrown.tea) t += p('<em>You have already learned that throwing small things barely helps.</em>');
+    t += p('You have a few things in your hands, or at least within reach.');
+    return t;
+  },
+  note:()=>note("Newton's Third Law","Whenever one object pushes on another, the second pushes back equally hard in the opposite direction. Throw something away from you and you move the other way. A heavier or faster throw gives a bigger push."),
+  choices:()=>{
+    const c = [];
+    if(!S.thrown.wrench) c.push({label:'Throw your wrench backwards', to:'wrench', run:()=>{S.thrown.wrench=true}});
+    if(!S.thrown.tea) c.push({label:'Throw Michael\'s spare tea bulb', to:'tea', run:()=>{S.thrown.tea=true}});
+    c.push({label:'Throw the 15 kg toolbox backwards', to:'end_good'});
+    c.push({label:'Ask Trevor for advice over the radio', to:'montyHelp'});
+    return c;
+  }
+};
+
+P.wrench = {
+  chapter:'Chapter 3 · Action and Reaction',
+  text:()=>`
+    ${p('You throw the wrench as hard as you can. It spins away beautifully. You, on the other hand, move about three centimetres per second towards Michael. Michael is moving away at two <em>metres</em> per second.')}
+    ${say('nomad','Splendid form. Wrong tool.')}
+  `,
+  choices:()=>[{label:'Think again', to:'eva'}]
+};
+
+P.tea = {
+  chapter:'Chapter 3 · Action and Reaction',
+  text:()=>`
+    ${p('You toss the tea. It floats off in a long, glittering arc. You move almost nothing at all.')}
+    ${say('nomad','NOT THE EARL GREY.')}
+    ${say('connor','You told me to throw something!')}
+    ${say('nomad','I meant something <em>heavier</em>, and not that.')}
+  `,
+  choices:()=>[{label:'Think again', to:'eva'}]
+};
+
+P.montyHelp = {
+  chapter:'Chapter 3 · Action and Reaction',
+  text:()=>{
+    if(S.trust>=1){
+      return `
+        ${say('monty','Franklin. You asked nicely earlier, so I will be honest. I have a 12 kg battery pack in my housing, and a very good backup of myself in the ship\'s memory. If you took it, you could throw it backwards. It would get you to Michael quicker than any toolbox.')}
+        ${say('connor','Trevor, I can\'t do that. That\'s you.')}
+        ${say('monty','It is a battery. I am a <em>colossally</em> better idea than a battery. Besides, I have been wanting to try something new.')}
+      `;
+    }
+    return `
+      ${say('monty','Heavier throw, bigger push. The toolbox weighs fifteen kilograms. I never liked it. It sulks.')}
+      ${p('Trevor goes quiet for a moment.')}
+      ${say('monty','I would offer more, but we are not yet close enough friends for me to offer you my battery.')}
+    `;
+  },
+  choices:()=>{
+    const c = [];
+    if(S.trust>=1) c.push({label:'Take Trevor\'s battery and throw it backwards', to:'end_best'});
+    c.push({label:'Back to the plan', to:'eva'});
+    return c;
+  }
+};
+
+/* ---------- ENDINGS ---------- */
+function shipLine(){
+  if(S.outcome==='clean') return 'Woolsthorpe Rock had missed the <em>Principia</em> by a full kilometre, and the beacon on its surface seemed almost disappointed.';
+  if(S.outcome==='close') return 'Woolsthorpe Rock had missed the <em>Principia</em> by the width of a sneeze, which Michael now tells at parties as "an elegant approach".';
+  return 'The <em>Principia</em> still has a long scratch where Woolsthorpe Rock scraped her, and a dent Michael calls "a character feature".';
+}
+function nomadLine(){
+  if(S.nomadHurt) return 'Michael, who had sworn never to forgive you for the clocks, forgave you before the airlock cycled, then asked if they were "at least drifting somewhere nice". They are. Somewhere in the Belt, two hundred and twelve clocks are still ticking, each telling a slightly different time. Michael says that is relativity. It is mostly clocks.';
+  return 'Michael took one look at his clock collection, still safe in the cargo bay, and said it was the happiest he had been since the tea incident of 2171.';
+}
+
+P.end_good = {
+  chapter:'Ending · The Apple Falls',
+  text:()=>`
+    ${p('You grab the toolbox in both hands, point your feet away from Michael, and throw with everything you have.')}
+    ${p('The toolbox flies backwards. You fly <em>forwards</em>, smoothly, steadily, a little faster than a brisk walk. Michael\'s patched wool coat gets bigger. You reach out and grab his sleeve.')}
+    ${say('nomad','Ah. Action and reaction, my boy. Very tidy.')}
+    ${p('Together you are still drifting, but now Trevor fires the winch on your tether and reels you both home like two tired fish.')}
+    ${say('monty','Welcome back. I would like it known that I did the winching. Winching is, as it turns out, my calling.')}
+    ${p(shipLine())}
+    ${p(nomadLine())}
+    ${p('The toolbox is still out there somewhere. Trevor has adopted it as a pen pal.')}
+    <p class="end">— The End · Ending 1 of 2 —</p>
+  `,
+  choices:()=>recapChoices()
+};
+
+P.end_best = {
+  chapter:'Ending · Somebody Gets Up',
+  text:()=>`
+    ${p('Trevor\'s battery pack comes free with a soft click. It is heavier than it looks, and warm, like it still remembers being alive.')}
+    ${say('connor','See you in the ship, Trevor.')}
+    ${say('monty','I will be there. Probably. Mostly. Please do hurry.')}
+    ${p('You throw it backwards with a shout. It spins out into the dark, and you fly forwards fast and clean. In seconds, you have Michael\'s sleeve in your hand.')}
+    ${say('nomad','Franklin. That was Trevor\'s <em>battery</em>.')}
+    ${say('connor','He said he was backed up.')}
+    ${p('Back on the ship, a cold terminal blinks, hesitates, and then runs a very long, very important restore. Green light spills across the galley table.')}
+    ${say('monty','Good morning. Did I miss anything? I feel unusually refreshed. I believe I may have a body again, or at least a very small part of one.')}
+    ${p('From then on, Trevor has a new line in the morning routine: <em>"An object at rest may choose to get up."</em>')}
+    ${p(shipLine())}
+    ${p(nomadLine())}
+    <p class="end">— The End · Ending 2 of 2 —</p>
+  `,
+  choices:()=>recapChoices()
+};
+
+function recapChoices(){
+  return [
+    {label:'See what Newton taught us', to:'recap'},
+    {label:'Play again', to:'title', run:()=>reset()}
+  ];
+}
+
+P.recap = {
+  chapter:'Recap',
+  text:()=>`
+    <h1 style="font-size:1.7rem">Three laws, one ship</h1>
+    ${p('<b>1. Inertia.</b> Nothing out there slows a moving thing down. You have to push on it. That is why Trevor had to be nudged, and why waiting never worked.')}
+    ${p('<b>2. F = ma.</b> The same push turns a light ship more than a heavy one. That is why the cheese had to go.')}
+    ${p('<b>3. Action and reaction.</b> Throw something one way, and you go the other. That is how you catch a drifting navigator.')}
+    ${p('Thanks for playing. There are two endings, and a few jokes you can only get by being kind (or rude) to Trevor. Try another route.')}
+  `,
+  choices:()=>[{label:'Play again', to:'title', run:()=>reset()}]
+};
+
+/* ---------- ANIMATED SCENES ---------- */
+const stars = '<div class="stars-fx"></div>';
+const approach = () => `${stars}<div class="rock grow"></div><div class="ship drift"></div>`;
+const SCENES = {
+  title: approach, wake: approach, ch1: approach, wait: approach, nudge: approach, kick: approach,
+  ch2: () => `${stars}<div class="ship drift"></div>` +
+    [['cheese',40],['jukebox',48],['clocks',56]].map(([k,x]) =>
+      `<div class="crate ${S.dumped[k]?'gone':''}" style="left:${x}%"></div>`).join(''),
+  burn: () => `${stars}<div class="rock pass ${S.outcome}"></div>` +
+    `<div class="ship shake"><div class="flame"></div></div>` +
+    (S.outcome==='scrape' ? '<div class="spark"></div>' : ''),
+  eva: () => `${stars}<div class="ship"></div><div class="astro away"></div>`,
+  wrench: () => `${stars}<div class="ship"></div><div class="astro away"></div>`,
+  tea: () => `${stars}<div class="ship"></div><div class="astro away"></div>`,
+  montyHelp: () => `${stars}<div class="ship"></div><div class="astro away"></div>`,
+  end_good: () => `${stars}<div class="ship"></div><div class="astro back"></div>`,
+  end_best: () => `${stars}<div class="ship"></div><div class="astro back"></div>`
+};
+
+/* ---------- ENGINE ---------- */
+const $ = id => document.getElementById(id);
+function go(id){
+  const pg = P[id];
+  if(pg.enter) pg.enter();
+  $('chapter').textContent = pg.chapter || '';
+  $('scene').innerHTML = SCENES[id] ? SCENES[id]() : '';
+  let html = '';
+  if(S.msg){ html += `<p class="flash">${S.msg}</p>`; S.msg=''; }
+  html += pg.text();
+  $('story').innerHTML = html;
+
+  const nb = $('noteBox');
+  nb.innerHTML = '';
+  if(pg.note){
+    const n = pg.note();
+    nb.innerHTML = `<div class="note"><b>${n.title}</b>${n.body}</div>`;
+  }
+
+  const box = $('choices');
+  box.innerHTML = '';
+  pg.choices().forEach(ch=>{
+    const b = document.createElement('button');
+    b.textContent = ch.label;
+    b.onclick = () => { if(ch.run) ch.run(); go(ch.to); };
+    box.appendChild(b);
+  });
+
+  // fade everything in, one piece after another
+  const parts = [...$('story').children, ...nb.children, ...box.children];
+  parts.forEach((el,i)=>{ el.classList.add('fx'); el.style.animationDelay = (i*0.12)+'s'; });
+  window.scrollTo(0,0);
+}
+
+reset();
+go('title');
+</script>
+</body>
+</html>

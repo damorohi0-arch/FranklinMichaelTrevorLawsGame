@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Newton's Workshop: A Forces and Motion Game</title>
+<style>
+  :root{
+    --bg:#070b17; --card:#0f1630; --card2:#141d3f; --line:#26305a; --text:#e8ecf5; --dim:#9aa6c9;
+    --accent:#ffd479; --good:#4fd16f; --bad:#ff6b6b;
+    --franklin:#4fd16f; --michael:#4aa3ff; --trevor:#ff9a2e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+    font-family:Georgia,"Times New Roman",serif; line-height:1.6; font-size:17px;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%,#fff7,transparent), radial-gradient(1px 1px at 70% 60%,#fff6,transparent),
+      radial-gradient(2px 2px at 40% 80%,#fff4,transparent), radial-gradient(1px 1px at 85% 15%,#fff7,transparent);
+  }
+  #app{max-width:860px; margin:0 auto; padding:0 16px 60px}
+  #top{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 0; border-bottom:1px solid var(--line); margin-bottom:18px}
+  #brand{font:700 14px "Courier New",monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); cursor:pointer}
+  #starTotal{font:700 14px "Courier New",monospace; color:var(--accent)}
+  h1{font-size:2.6rem; line-height:1.1; margin:.1em 0 .2em}
+  h2{margin:.2em 0 .4em; font-size:1.7rem}
+  h3{margin:.2em 0 .5em; font-size:1.15rem}
+  h4{margin:0 0 6px; font-size:1rem}
+  p{margin:0 0 .9em}
+  small{color:var(--dim)}
+  .franklin{color:var(--franklin)} .michael{color:var(--michael)} .trevor{color:var(--trevor)}
+  .eyebrow{font:700 13px "Courier New",monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--accent)}
+  .lead{font-size:1.15rem; color:#cfd6ee}
+  .hero{padding:10px 0 4px}
+  .crew{display:flex; gap:12px; flex-wrap:wrap; margin:18px 0}
+  .crewcard{flex:1 1 200px; border:1px solid var(--line); background:var(--card); border-radius:14px; padding:12px 14px}
+  .crewcard .nm{font-weight:700; font-size:1.2rem}
+  .crewcard .rl{font:12px "Courier New",monospace; letter-spacing:.1em; text-transform:uppercase; color:var(--dim)}
+  .btnrow{display:flex; gap:10px; flex-wrap:wrap; margin:16px 0}
+  button{
+    font:inherit; font-size:.98rem; cursor:pointer; color:var(--text); background:var(--card);
+    border:1px solid var(--line); padding:10px 16px; border-radius:10px; transition:.15s;
+  }
+  button:hover:not(:disabled),button:focus-visible{border-color:var(--accent); background:var(--card2); outline:none}
+  button:disabled{opacity:.45; cursor:not-allowed}
+  button.primary{background:var(--accent); color:#1a1530; border-color:var(--accent); font-weight:700}
+  button.primary:hover:not(:disabled){background:#ffe39d}
+  button.pulse:not(:disabled){animation:pulse 1.3s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ffd47966}50%{box-shadow:0 0 0 9px #ffd47900}}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; margin:14px 0}
+  .card{text-align:left; display:block; border-top:4px solid var(--line); padding:16px; border-radius:14px; background:var(--card)}
+  .card.franklin{border-top-color:var(--franklin)} .card.michael{border-top-color:var(--michael)} .card.trevor{border-top-color:var(--trevor)}
+  .card .n{font:700 12px "Courier New",monospace; letter-spacing:.14em; text-transform:uppercase}
+  .card .t{font-size:1.25rem; font-weight:700; color:var(--text); margin:4px 0}
+  .card .d{color:var(--dim); font-size:.92rem}
+  .card .st{margin-top:8px; font-size:1.2rem; letter-spacing:.1em; color:var(--accent)}
+  .panel{border:1px solid var(--line); background:var(--card); border-radius:14px; padding:16px 18px; margin:14px 0}
+  .tag{display:inline-block; font:700 12px "Courier New",monospace; letter-spacing:.14em; text-transform:uppercase; border:1px solid currentColor; border-radius:999px; padding:3px 10px}
+  .lvhead{margin-bottom:6px}
+  .say{display:flex; gap:12px; margin:12px 0; align-items:flex-start; animation:fadeUp .5s ease both}
+  .av{flex:0 0 42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font:700 1.2rem Georgia,serif; color:#071018}
+  .av.franklin{background:var(--franklin)} .av.michael{background:var(--michael)} .av.trevor{background:var(--trevor)}
+  .bub{background:var(--card2); border:1px solid var(--line); border-radius:4px 14px 14px 14px; padding:8px 14px}
+  .who{font-weight:700; margin-bottom:2px}
+  .who small{font-weight:400}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .labbox{border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--card)}
+  canvas{display:block; width:100%; height:auto; background:#0a1030}
+  .data{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px; background:var(--line); border-top:1px solid var(--line)}
+  .data > div{background:var(--card); padding:8px 12px; font-size:.9rem}
+  .data span{display:block; font:11px "Courier New",monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--dim)}
+  .data b{font-size:1.05rem}
+  .data .wide{grid-column:1/-1; color:#cfd6ee}
+  .data .good{color:var(--good)} .data .bad{color:var(--bad)}
+  .controls{display:flex; flex-wrap:wrap; gap:14px 22px; align-items:flex-end; padding:14px 16px; border-top:1px solid var(--line)}
+  .controls label{display:flex; flex-direction:column; gap:4px; font-size:.92rem; min-width:170px; flex:1 1 170px}
+  .controls input[type=range]{width:100%; accent-color:var(--accent)}
+  .controls .cc{flex:1 1 260px; display:flex; flex-direction:column; gap:10px; align-self:flex-start}
+  .controls .cc label{flex:0 0 auto}
+  .controls .row{flex:1 1 100%; display:flex; flex-wrap:wrap; gap:14px; align-items:center}
+  .chk2{flex-direction:row !important; align-items:center; min-width:0 !important; flex:0 0 auto !important}
+  .seg{display:flex}
+  .seg button{border-radius:0}
+  .seg button:first-child{border-radius:10px 0 0 10px}
+  .seg button:last-child{border-radius:0 10px 10px 0; border-left:0}
+  .seg button.on{background:var(--accent); color:#1a1530; border-color:var(--accent); font-weight:700}
+  #tasks{list-style:none; padding:0; margin:0 0 10px}
+  #tasks li{padding:6px 0; border-bottom:1px dashed var(--line)}
+  #tasks li.done{color:var(--good)}
+  .chk{display:inline-block; width:1.4em; font-weight:700}
+  .hintbox{font-size:.92rem; color:var(--dim); border-left:3px solid var(--accent); padding:4px 12px; margin:8px 0}
+  .where{font:700 12px "Courier New",monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--accent)}
+  .opts{display:flex; flex-direction:column; gap:10px; margin:12px 0}
+  .opt{text-align:left}
+  .opt.right{border-color:var(--good); background:#4fd16f22}
+  .opt.wrong{border-color:var(--bad); background:#ff6b6b22}
+  .fb{padding:10px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card2)}
+  .fb.ok b{color:var(--good)} .fb.no b{color:var(--bad)}
+  .stars{font-size:2rem; letter-spacing:.15em; color:var(--accent)}
+  .law{border-left:4px solid var(--accent); padding-left:14px; margin:12px 0}
+  .eq{display:inline-block; font:700 1.15rem "Courier New",monospace; background:var(--card2); border:1px solid var(--line); border-radius:8px; padding:2px 10px}
+  ul.tight{margin:.3em 0 .9em; padding-left:1.2em}
+  .caption{min-height:3.4em}
+  .fx{animation:fadeUp .5s ease both}
+  @media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important} }
+  @media (max-width:520px){ body{font-size:16px} h1{font-size:2rem} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <button id="homeBtn">☰ Menu</button>
+    <div id="brand">Newton's Workshop</div>
+    <div id="starTotal"></div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<script>
+/* ======================================================================
+   NEWTON'S WORKSHOP: a game about Newton's Three Laws of Motion
+   ====================================================================== */
+
+/*PHYS-START*/
+/* All of the physics lives in this one object so it is easy to check. */
+const Phys = {
+  GAP: 0.45,        // distance from the dummy's chest to the dashboard (m)
+  T_STOP: 0.2,      // time the car takes to stop when it hits the barrier (s)
+  DUMMY_MASS: 75,   // kg
+
+  /* LAW 1: crash test. Returns functions of time t (seconds after impact). */
+  crash(v0, belted){
+    const ts = this.T_STOP, G = this.GAP, a = v0 / ts;   // car's deceleration (m/s^2)
+    let hit = null;
+    if(!belted){
+      if(0.5*v0*ts >= G){ const t = Math.sqrt(2*G/a); hit = {t, speed: a*t}; }   // dashboard reached while car still slowing
+      else { hit = {t: G/v0 + ts/2, speed: v0}; }                               // dashboard reached after car stopped
+    }
+    return {
+      a, hit,
+      carS: t => t <= ts ? v0*t - 0.5*a*t*t : 0.5*v0*ts,
+      carV: t => t <= ts ? v0 - a*t : 0,
+      // how far the dummy has moved FORWARD relative to the car
+      rel: t => {
+        if(belted){ const k = Math.min(t/0.15, 1); return 0.08*(k*k*(3-2*k)); }
+        const raw = t <= ts ? 0.5*a*t*t : v0*(t - ts/2);
+        return Math.min(raw, G);
+      }
+    };
+  },
+  risk(kmh){ return kmh < 10 ? 'Minor bruises' : (kmh < 25 ? 'Serious injury risk' : 'Life-threatening'); },
+
+  /* LAW 2: a cart pushed for a while. Net force = push - friction (never below 0 from rest). */
+  cart(F, m, f, t){
+    const net = Math.max(F - f, 0), a = net / m;
+    return {net, a, v: a*t, x: 0.5*a*t*t};
+  },
+
+  /* LAW 3: balloon car. Thrust acts while air lasts. Returns the whole trip as samples. */
+  balloon(air, cargo){
+    const m = 0.25 + 0.05*cargo, T = 0.25, f = 0.08, tb = 0.7*air, dt = 0.02;
+    let t = 0, x = 0, v = 0;
+    const samples = [{t:0, x:0, v:0, on:true}];
+    let vTop = 0;
+    while(t < 120){
+      const on = t < tb, F = on ? T : 0;
+      v += ((F - f) / m) * dt;
+      if(v < 0) v = 0;
+      x += v*dt; t += dt;
+      if(v > vTop) vTop = v;
+      samples.push({t, x, v, on});
+      if(!on && v === 0) break;
+    }
+    return {samples, dist: x, m, tb, thrust: T, friction: f, aBurn: (T - f)/m, vTop};
+  }
+};
+/*PHYS-END*/
+
+/* ---------- small helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const view = $('#view');
+let cleanup = null;
+
+function show(html, setup){
+  if(cleanup){ try{ cleanup(); }catch(e){} cleanup = null; }
+  view.innerHTML = html;
+  window.scrollTo(0, 0);
+  if(setup) cleanup = setup(view) || null;
+  updateStars();
+}
+
+const SAVE_KEY = 'newtons-workshop-v1';
+let prog = {stars:[0,0,0]};
+try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if(s && Array.isArray(s.stars) && s.stars.length === 3) prog = s; }catch(e){}
+function saveProg(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(prog)); }catch(e){} }
+function totalStars(){ return prog.stars.reduce((a, b) => a + b, 0); }
+function updateStars(){ $('#starTotal').textContent = '★ ' + totalStars() + ' / 9'; }
+
+const CH = {
+  franklin: {name:'Franklin', role:'Safety tester'},
+  michael:  {name:'Michael',  role:'Physicist'},
+  trevor:   {name:'Trevor',   role:'Builder'}
+};
+const nm = k => `<b class="${k}">${CH[k].name}</b>`;
+const say = (k, text) => `<div class="say"><div class="av ${k}">${CH[k].name[0]}</div><div class="bub"><div class="who ${k}">${CH[k].name} <small>· ${CH[k].role}</small></div>${text}</div></div>`;
+
+/* canvas helpers */
+function rr(ctx, x, y, w, h, r){
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function arrow(ctx, x1, y1, x2, y2, col, lw = 4){
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - 11*Math.cos(a - 0.45), y2 - 11*Math.sin(a - 0.45));
+  ctx.lineTo(x2 - 11*Math.cos(a + 0.45), y2 - 11*Math.sin(a + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+function label(ctx, t, x, y, col, size = 14, align = 'left'){
+  ctx.fillStyle = col; ctx.font = `bold ${size}px "Courier New",monospace`; ctx.textAlign = align; ctx.fillText(t, x, y);
+}
+function loop(update, draw){
+  let raf = 0, alive = true, last = performance.now();
+  const f = now => {
+    if(!alive) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    update(dt); draw(); raf = requestAnimationFrame(f);
+  };
+  raf = requestAnimationFrame(f);
+  return () => { alive = false; cancelAnimationFrame(raf); };
+}
+
+/* ======================================================================
+   LAB 1 (Franklin): INERTIA, crash test with a seatbelt
+   ====================================================================== */
+function mountLab1(root, {onTask = () => {}, demo = false} = {}){
+  root.innerHTML = `<div class="labbox">
+    <canvas width="720" height="300" aria-label="Crash test animation"></canvas>
+    <div class="data"></div>
+    ${demo ? '' : `<div class="controls">
+      <label><span>Car speed: <b id="spd">40</b> km/h</span><input type="range" id="kmh" min="10" max="60" step="5" value="40"></label>
+      <div class="seg"><button id="beltOn" class="on">Seatbelt ON</button><button id="beltOff">Seatbelt OFF</button></div>
+      <button class="primary" id="run">Run crash test ▶</button>
+    </div>`}</div>`;
+  const cv = $('canvas', root), ctx = cv.getContext('2d'), data = $('.data', root);
+  const W = 720, H = 300, GY = 232, S = 50, BX = 560, CAR_L = 150, CONTACT = BX - CAR_L, BY = GY - 62;
+  const s = {phase:'idle', kmh:40, belt:true, t:0, sim:null, carX:60};
+
+  function syncUI(){
+    if(demo) return;
+    $('#kmh', root).value = s.kmh; $('#spd', root).textContent = s.kmh;
+    $('#beltOn', root).classList.toggle('on', s.belt);
+    $('#beltOff', root).classList.toggle('on', !s.belt);
+  }
+  function renderData(){
+    const v0 = s.kmh / 3.6, sim = Phys.crash(v0, s.belt), g = (sim.a / 9.8).toFixed(1);
+    let hitTxt = '—', res = 'Choose a speed and press “Run crash test”.', cls = '';
+    if(s.phase === 'done'){
+      if(s.belt){
+        hitTxt = 'No impact';
+        const kn = (Phys.DUMMY_MASS * sim.a / 1000).toFixed(1);
+        res = `The belt pulled the dummy back with the car (force about ${kn} kN). Both stopped together, so the dummy was safe.`; cls = 'good';
+      } else {
+        const k = Math.round(sim.hit.speed * 3.6);
+        hitTxt = k + ' km/h';
+        res = `The car stopped in 0.2 s, but nothing stopped the dummy, so it kept moving forward at the car's old speed until it hit the dashboard. ${Phys.risk(k)}.`; cls = 'bad';
+      }
+    }
+    data.innerHTML = `<div><span>Car speed</span><b>${s.kmh} km/h</b></div>
+      <div><span>Seatbelt</span><b>${s.belt ? 'ON' : 'OFF'}</b></div>
+      <div><span>Car stops in</span><b>0.2 s (${g} g)</b></div>
+      <div><span>Dummy hits dashboard at</span><b class="${cls}">${hitTxt}</b></div>
+      <div class="wide ${cls}">${res}</div>`;
+  }
+  function finish(){
+    renderData();
+    onTask(s.belt ? 'belt' : 'nobelt');
+    if(!s.belt && s.kmh >= 40) onTask('fast');
+  }
+  function run(params){
+    if(params){ if(params.kmh != null) s.kmh = params.kmh; if(params.belt != null) s.belt = params.belt; }
+    syncUI();
+    s.sim = Phys.crash(s.kmh / 3.6, s.belt);
+    s.phase = 'approach'; s.t = 0; s.carX = 60;
+    renderData();
+  }
+  function update(dt){
+    if(s.phase === 'approach'){
+      s.t += dt; const k = Math.min(s.t / 1.6, 1);
+      s.carX = 60 + (CONTACT - 60) * k;
+      if(k >= 1){ s.phase = 'crash'; s.t = 0; }
+    } else if(s.phase === 'crash'){
+      s.t += dt * 0.12;
+      if(s.t >= 0.9){ s.t = 0.9; s.phase = 'done'; finish(); }
+    }
+  }
+  function star(x, y, r, col){
+    ctx.fillStyle = col; ctx.beginPath();
+    for(let i = 0; i < 16; i++){ const rad = i % 2 ? r * 0.5 : r, a = i * Math.PI / 8; ctx.lineTo(x + rad * Math.cos(a), y + rad * Math.sin(a)); }
+    ctx.closePath(); ctx.fill();
+  }
+  function draw(){
+    const crashing = s.phase === 'crash' || s.phase === 'done';
+    const carX = crashing ? CONTACT + s.sim.carS(s.t) * S : s.carX;
+    const rel = crashing ? s.sim.rel(s.t) : 0;
+    const hit = crashing && s.sim.hit && s.t >= s.sim.hit.t;
+    // sky and road
+    const g = ctx.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#0e1a3d'); g.addColorStop(1, '#2a3d78');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, GY);
+    ctx.fillStyle = '#2b2f3a'; ctx.fillRect(0, GY, W, H - GY);
+    ctx.fillStyle = '#e8d36a'; for(let x = 0; x < W; x += 60) ctx.fillRect(x, GY + 38, 30, 4);
+    // barrier (foam block that squashes)
+    const left = Math.max(BX, carX + CAR_L);
+    ctx.fillStyle = '#7d8597'; ctx.fillRect(700, GY - 110, 20, 110);
+    ctx.fillStyle = '#e85d3b'; ctx.fillRect(left, GY - 70, Math.max(12, 700 - left), 70);
+    ctx.fillStyle = '#ffffff55'; for(let x = left + 6; x < 696; x += 24) ctx.fillRect(x, GY - 70, 8, 70);
+    // car body
+    ctx.fillStyle = '#c0392b'; rr(ctx, carX, BY, CAR_L, 38, 8); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(carX + 34, BY); ctx.lineTo(carX + 50, BY - 36); ctx.lineTo(carX + 104, BY - 36); ctx.lineTo(carX + 128, BY); ctx.closePath();
+    ctx.fillStyle = '#a93226'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(carX + 42, BY - 2); ctx.lineTo(carX + 54, BY - 32); ctx.lineTo(carX + 102, BY - 32); ctx.lineTo(carX + 120, BY - 2); ctx.closePath();
+    ctx.fillStyle = '#9fd3ff55'; ctx.fill();
+    // seat, dashboard
+    ctx.fillStyle = '#34394a'; ctx.fillRect(carX + 44, BY - 18, 12, 42);
+    ctx.fillStyle = '#555c72'; ctx.fillRect(carX + 94, BY - 12, 18, 12);
+    // dummy
+    const dx = rel * S, cx = carX + 64 + dx;
+    if(s.belt){ ctx.strokeStyle = '#ff9a2e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(carX + 52, BY - 34); ctx.lineTo(cx + 3, BY + 14); ctx.stroke(); }
+    ctx.fillStyle = '#f2c230'; ctx.fillRect(cx - 7, BY - 15, 14, 34);
+    ctx.beginPath(); ctx.arc(cx, BY - 26, 9, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx - 9, BY - 26); ctx.lineTo(cx + 9, BY - 26); ctx.moveTo(cx, BY - 35); ctx.lineTo(cx, BY - 17); ctx.stroke();
+    // wheels
+    ctx.fillStyle = '#15171d';
+    [carX + 30, carX + 120].forEach(wx => { ctx.beginPath(); ctx.arc(wx, GY - 15, 15, 0, 7); ctx.fill(); });
+    ctx.fillStyle = '#9aa3b5';
+    [carX + 30, carX + 120].forEach(wx => { ctx.beginPath(); ctx.arc(wx, GY - 15, 6, 0, 7); ctx.fill(); });
+    // labels and arrows
+    if(s.phase === 'approach') label(ctx, `Car speed: ${s.kmh} km/h`, 16, 28, '#e8ecf5');
+    if(crashing){
+      label(ctx, 'SLOW MOTION', 16, 28, '#ffd479');
+      if(s.t < 0.25) label(ctx, 'CAR STOPS IN 0.2 s!', 16, 52, '#ff6b6b');
+      if(!s.belt && !hit){ arrow(ctx, cx, BY - 54, cx + 46, BY - 54, '#4fd16f'); label(ctx, 'body keeps moving!', cx - 10, BY - 62, '#4fd16f', 13); }
+      if(s.belt && s.t > 0.1){ label(ctx, 'belt holds the dummy', cx - 30, BY - 50, '#ff9a2e', 13); }
+    }
+    if(hit){ star(carX + 100, BY - 6, 26, '#ff6b6b'); label(ctx, `IMPACT ${Math.round(s.sim.hit.speed * 3.6)} km/h`, carX + 40, BY - 72, '#ff6b6b', 15); }
+  }
+
+  if(!demo){
+    $('#kmh', root).oninput = e => { s.kmh = +e.target.value; $('#spd', root).textContent = s.kmh; if(s.phase === 'idle' || s.phase === 'done') renderData(); };
+    $('#beltOn', root).onclick = () => { s.belt = true; syncUI(); };
+    $('#beltOff', root).onclick = () => { s.belt = false; syncUI(); };
+    $('#run', root).onclick = () => run();
+  }
+  renderData();
+  const stop = loop(update, draw);
+  return {run, destroy: stop};
+}
+
+/* ======================================================================
+   LAB 2 (Michael): F = m a, two shopping carts
+   ====================================================================== */
+function mountLab2(root, {onTask = () => {}, demo = false} = {}){
+  root.innerHTML = `<div class="labbox">
+    <canvas width="720" height="300" aria-label="Shopping cart race"></canvas>
+    <div class="data"></div>
+    ${demo ? '' : `<div class="controls">
+      <div class="cc"><h4>Cart A (empty, 10 kg)</h4>
+        <label><span>Push on A: <b id="vA">30</b> N</span><input type="range" id="fA" min="0" max="100" step="1" value="30"></label></div>
+      <div class="cc"><h4>Cart B (with groceries)</h4>
+        <label><span>Grocery bags: <b id="vI">4</b> × 5 kg</span><input type="range" id="itm" min="0" max="6" step="1" value="4"></label>
+        <label><span>Push on B: <b id="vB">30</b> N</span><input type="range" id="fB" min="0" max="100" step="1" value="30"></label></div>
+      <div class="row"><label class="chk2"><input type="checkbox" id="same" checked>&nbsp;Same push on both carts</label>
+        <button class="primary" id="run">Push for 2.5 s ▶</button></div>
+    </div>`}</div>`;
+  const cv = $('canvas', root), ctx = cv.getContext('2d'), data = $('.data', root);
+  const W = 720, H = 300, X0 = 60, T_PUSH = 2.5, FRIC = 6, MA = 10;
+  const p = {FA:30, FB:30, items:4};
+  const s = {phase:'idle', t:0, scale:25, run:null};
+  const colors = ['#ff6b6b', '#ffd479', '#4fd16f', '#4aa3ff', '#c792ea', '#ff9a2e'];
+  const mB = () => MA + 5 * p.items;
+
+  function syncUI(){
+    if(demo) return;
+    $('#fA', root).value = p.FA; $('#vA', root).textContent = p.FA;
+    $('#fB', root).value = p.FB; $('#vB', root).textContent = p.FB;
+    $('#itm', root).value = p.items; $('#vI', root).textContent = p.items;
+  }
+  function state(t){ return [Phys.cart(p.FA, MA, FRIC, t), Phys.cart(p.FB, mB(), FRIC, t)]; }
+  function renderData(){
+    const [A, B] = state(s.phase === 'idle' ? 0 : s.t);
+    const row = (k, a, b, d = 1) => `<div><span>${k}</span><b>${a}</b> &nbsp;|&nbsp; <b>${b}</b></div>`;
+    let msg = s.phase === 'run' ? 'Pushing! Watch how quickly each cart speeds up.' : 'Values are shown as Cart A | Cart B. Choose the pushes and press “Push”.';
+    if(s.phase === 'done'){
+      const moveA = p.FA > FRIC, moveB = p.FB > FRIC;
+      if(!moveA || !moveB) msg = 'A push that is not bigger than friction (6 N) leaves the net force at zero, so the cart does not accelerate.';
+      else msg = `After 2.5 s: A went ${A.x.toFixed(1)} m and B went ${B.x.toFixed(1)} m. Acceleration is net force ÷ mass, so with the same push, the heavier cart accelerates less.`;
+    }
+    data.innerHTML = row('Mass (kg)', MA, mB()) + row('Push (N)', p.FA, p.FB) + row('Friction (N)', FRIC, FRIC) +
+      row('Net force (N)', A.net.toFixed(1), B.net.toFixed(1)) +
+      row('Acceleration (m/s²)', A.a.toFixed(2), B.a.toFixed(2)) +
+      row('Speed (m/s)', A.v.toFixed(1), B.v.toFixed(1)) +
+      row('Distance (m)', A.x.toFixed(1), B.x.toFixed(1)) +
+      `<div class="wide">${msg}</div>`;
+  }
+  function finish(){
+    renderData();
+    const [A, B] = state(T_PUSH);
+    if(p.FA === p.FB && p.items >= 3 && p.FA > FRIC) onTask('same');
+    if(p.items >= 3 && A.a > 0 && B.a > 0 && Math.abs(A.a - B.a) <= 0.1) onTask('match');
+    if(p.FA <= FRIC || p.FB <= FRIC) onTask('weak');
+  }
+  function run(params){
+    if(params){ if(params.FA != null) p.FA = params.FA; if(params.FB != null) p.FB = params.FB; if(params.items != null) p.items = params.items; }
+    syncUI();
+    const [A, B] = state(T_PUSH);
+    s.scale = Math.min(35, 480 / Math.max(A.x, B.x, 1));
+    s.phase = 'run'; s.t = 0;
+    renderData();
+  }
+  function update(dt){
+    if(s.phase === 'run'){
+      s.t += dt;
+      if(s.t >= T_PUSH){ s.t = T_PUSH; s.phase = 'done'; finish(); } else renderData();
+    }
+  }
+  function cart(x, y, items){
+    ctx.strokeStyle = '#cfd6ee'; ctx.lineWidth = 3; ctx.fillStyle = '#1b2650';
+    ctx.beginPath(); ctx.moveTo(x, y - 40); ctx.lineTo(x + 76, y - 40); ctx.lineTo(x + 66, y - 8); ctx.lineTo(x + 10, y - 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y - 40); ctx.lineTo(x - 14, y - 52); ctx.stroke();
+    for(let i = 0; i < items; i++){
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fillRect(x + 14 + (i % 3) * 19, y - 8 - 16 * (Math.floor(i / 3) + 1), 16, 14);
+    }
+    ctx.fillStyle = '#15171d';
+    [x + 22, x + 58].forEach(wx => { ctx.beginPath(); ctx.arc(wx, y + 2, 7, 0, 7); ctx.fill(); });
+  }
+  function draw(){
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#13204a'); g.addColorStop(1, '#0a1030');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const t = s.phase === 'idle' ? 0 : s.t, [A, B] = state(t);
+    const lanes = [{y:110, st:A, F:p.FA, n:0, name:`Cart A · empty · ${MA} kg`}, {y:230, st:B, F:p.FB, n:p.items, name:`Cart B · ${p.items} bag(s) · ${mB()} kg`}];
+    lanes.forEach(L => {
+      ctx.fillStyle = '#2b2f3a'; ctx.fillRect(0, L.y + 9, W, 6);
+      ctx.fillStyle = '#9aa6c9'; ctx.fillRect(X0 - 2, L.y - 60, 2, 76);
+      for(let m = 5; X0 + m * s.scale < W - 10; m += 5){ ctx.fillRect(X0 + m * s.scale, L.y + 9, 1, 10); label(ctx, m + ' m', X0 + m * s.scale, L.y + 30, '#9aa6c9', 11, 'center'); }
+      const x = X0 + L.st.x * s.scale;
+      cart(x, L.y, L.n);
+      label(ctx, L.name, 12, L.y - 80, '#e8ecf5', 13);
+      if(s.phase === 'run' && L.F > 0){
+        const len = 16 + L.F * 0.9;
+        arrow(ctx, x - 16 - len, L.y - 30, x - 16, L.y - 30, '#ff9a2e', 5);
+        label(ctx, `push ${L.F} N`, x - 16 - len, L.y - 38, '#ff9a2e', 12);
+      }
+      if(L.st.v > 0.05){ arrow(ctx, x + 82, L.y - 56, x + 82 + Math.min(L.st.v * 6, 120), L.y - 56, '#4aa3ff', 4); label(ctx, `${L.st.v.toFixed(1)} m/s`, x + 82, L.y - 64, '#4aa3ff', 12); }
+    });
+    if(s.phase === 'run') label(ctx, `t = ${s.t.toFixed(1)} s`, W - 12, 24, '#ffd479', 14, 'right');
+  }
+
+  if(!demo){
+    const sync2 = who => {
+      p.FA = +$('#fA', root).value; p.FB = +$('#fB', root).value; p.items = +$('#itm', root).value;
+      if($('#same', root).checked){ if(who === 'B') p.FA = p.FB; else p.FB = p.FA; }
+      syncUI(); if(s.phase !== 'run') renderData();
+    };
+    $('#fA', root).oninput = () => sync2('A');
+    $('#fB', root).oninput = () => sync2('B');
+    $('#itm', root).oninput = () => sync2('I');
+    $('#same', root).onchange = () => sync2('A');
+    $('#run', root).onclick = () => run();
+  }
+  renderData();
+  const stop = loop(update, draw);
+  return {run, destroy: stop};
+}
+
+/* ======================================================================
+   LAB 3 (Trevor): ACTION and REACTION, balloon car
+   ====================================================================== */
+function mountLab3(root, {onTask = () => {}, demo = false} = {}){
+  root.innerHTML = `<div class="labbox">
+    <canvas width="720" height="300" aria-label="Balloon car"></canvas>
+    <div class="data"></div>
+    ${demo ? '' : `<div class="controls">
+      <label><span>Air in the balloon: <b id="vAir">3</b> / 5</span><input type="range" id="air" min="1" max="5" step="1" value="3"></label>
+      <label><span>Cargo blocks on the car: <b id="vCar">0</b></span><input type="range" id="cargo" min="0" max="3" step="1" value="0"></label>
+      <button class="primary" id="run">Launch ▶</button>
+    </div>`}</div>`;
+  const cv = $('canvas', root), ctx = cv.getContext('2d'), data = $('.data', root);
+  const W = 720, H = 300, GY = 210, X0 = 60, PX = 40;
+  const p = {air:3, cargo:0};
+  const s = {phase:'idle', t:0, traj:null, idx:0, parts:[]};
+  const runs = [];
+
+  function syncUI(){
+    if(demo) return;
+    $('#air', root).value = p.air; $('#vAir', root).textContent = p.air;
+    $('#cargo', root).value = p.cargo; $('#vCar', root).textContent = p.cargo;
+  }
+  function renderData(){
+    const tr = s.traj || Phys.balloon(p.air, p.cargo), done = s.phase === 'done';
+    let msg = 'Pick the air and cargo, then launch. Try to park the car in the green zone (7 to 9 m).';
+    let cls = '';
+    if(done){
+      const d = tr.dist;
+      if(d >= 7 && d <= 9){ msg = `Parked at ${d.toFixed(1)} m, inside the green zone!`; cls = 'good'; }
+      else msg = `The car stopped at ${d.toFixed(1)} m. ${d < 7 ? 'Not far enough: add air or remove cargo.' : 'Too far: use less air or add cargo.'}`;
+    } else if(s.phase === 'run'){
+      msg = 'While air rushes out the back (action), the air pushes the balloon forward (reaction).';
+    }
+    data.innerHTML = `<div><span>Air</span><b>${p.air} / 5</b></div>
+      <div><span>Car mass</span><b>${tr.m.toFixed(2)} kg</b></div>
+      <div><span>Thrust (while air lasts)</span><b>${tr.thrust.toFixed(2)} N</b></div>
+      <div><span>Acceleration (thrust − friction) ÷ mass</span><b>${tr.aBurn.toFixed(2)} m/s²</b></div>
+      <div><span>Air lasts</span><b>${tr.tb.toFixed(1)} s</b></div>
+      <div><span>Distance</span><b class="${cls}">${done ? tr.dist.toFixed(1) + ' m' : (s.phase === 'run' ? (s.traj.samples[s.idx].x).toFixed(1) + ' m' : '—')}</b></div>
+      <div class="wide ${cls}">${msg}</div>`;
+  }
+  function finish(){
+    renderData();
+    const d = s.traj.dist;
+    runs.push({air:p.air, cargo:p.cargo, d});
+    onTask('launch');
+    if(d >= 7 && d <= 9) onTask('park');
+    if(runs.some(a => a.cargo === 0 && runs.some(b => b.air === a.air && b.cargo >= 2))) onTask('compare');
+  }
+  function run(params){
+    if(params){ if(params.air != null) p.air = params.air; if(params.cargo != null) p.cargo = params.cargo; }
+    syncUI();
+    s.traj = Phys.balloon(p.air, p.cargo); s.t = 0; s.idx = 0; s.parts = []; s.phase = 'run';
+    renderData();
+  }
+  function update(dt){
+    s.parts.forEach(q => { q.x += q.vx * dt; q.life -= dt; });
+    s.parts = s.parts.filter(q => q.life > 0);
+    if(s.phase !== 'run') return;
+    s.t += dt * 3;                                   // play the trip 3x faster than real time
+    const smp = s.traj.samples;
+    s.idx = Math.min(Math.floor(s.t / 0.02), smp.length - 1);
+    const cur = smp[s.idx];
+    if(cur.on){
+      const cx = X0 + cur.x * PX;
+      for(let i = 0; i < 2; i++) s.parts.push({x:cx - 46, y:GY - 22 + (Math.random() - 0.5) * 8, vx:-(90 + Math.random() * 70), life:0.7});
+    }
+    if(s.idx >= smp.length - 1){ s.phase = 'done'; finish(); } else if(s.idx % 5 === 0) renderData();
+  }
+  function draw(){
+    const g = ctx.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#0b1535'); g.addColorStop(1, '#2a4a8a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, GY);
+    ctx.fillStyle = '#343a48'; ctx.fillRect(0, GY, W, H - GY);
+    ctx.fillStyle = '#4fd16f33'; ctx.fillRect(X0 + 7 * PX, GY - 70, 2 * PX, H - GY + 70);
+    ctx.strokeStyle = '#4fd16f'; ctx.lineWidth = 2; ctx.strokeRect(X0 + 7 * PX, GY - 70, 2 * PX, H - GY + 70);
+    label(ctx, 'PARK HERE', X0 + 8 * PX, GY - 78, '#4fd16f', 13, 'center');
+    for(let m = 0; m <= 14; m++){
+      ctx.fillStyle = '#9aa6c9'; ctx.fillRect(X0 + m * PX, GY, 1, m % 2 ? 5 : 9);
+      if(m % 2 === 0) label(ctx, m + ' m', X0 + m * PX, GY + 26, '#9aa6c9', 11, 'center');
+    }
+    const cur = s.traj ? s.traj.samples[s.idx] : {x:0, v:0, on:false, t:0};
+    const cx = X0 + cur.x * PX, on = s.phase === 'run' && cur.on;
+    // air particles
+    s.parts.forEach(q => { ctx.fillStyle = `rgba(255,255,255,${Math.max(0, q.life / 0.7) * 0.8})`; ctx.beginPath(); ctx.arc(q.x, q.y, 3, 0, 7); ctx.fill(); });
+    // car body (Trevor orange)
+    ctx.fillStyle = '#ff9a2e'; rr(ctx, cx - 32, GY - 30, 64, 20, 6); ctx.fill();
+    ctx.fillStyle = '#15171d';
+    [cx - 18, cx + 18].forEach(wx => { ctx.beginPath(); ctx.arc(wx, GY - 8, 8, 0, 7); ctx.fill(); });
+    ctx.fillStyle = '#9aa3b5';
+    [cx - 18, cx + 18].forEach(wx => { ctx.beginPath(); ctx.arc(wx, GY - 8, 3, 0, 7); ctx.fill(); });
+    for(let i = 0; i < p.cargo; i++){ ctx.fillStyle = '#8c97bd'; ctx.fillRect(cx + 2 + i * 14, GY - 42, 12, 12); ctx.strokeStyle = '#1b2650'; ctx.strokeRect(cx + 2 + i * 14, GY - 42, 12, 12); }
+    // balloon: shrinks as air leaves
+    const frac = s.phase === 'run' || s.phase === 'done' ? Math.max(0, 1 - (cur.t || 0) / (0.7 * p.air)) : 1;
+    const r0 = 8 + 5 * p.air, r = 7 + (r0 - 7) * frac;
+    ctx.fillStyle = '#ff6b81'; ctx.beginPath(); ctx.ellipse(cx - 22, GY - 32 - r * 0.8, r, r * 0.85, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#ff6b81'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - 28, GY - 32); ctx.lineTo(cx - 34, GY - 22); ctx.lineTo(cx - 46, GY - 22); ctx.stroke();
+    // force arrows (equal length: Newton's 3rd law)
+    if(on){
+      arrow(ctx, cx - 50, GY - 14, cx - 100, GY - 14, '#4fd16f', 5);
+      arrow(ctx, cx + 36, GY - 21, cx + 86, GY - 21, '#ff9a2e', 5);
+    }
+    label(ctx, '◀ ACTION: balloon pushes air backward', 14, 26, on ? '#4fd16f' : '#4fd16f66', 13);
+    label(ctx, '▶ REACTION: air pushes balloon forward', 14, 48, on ? '#ff9a2e' : '#ff9a2e66', 13);
+    if(on) label(ctx, 'Same size, opposite directions', 14, 70, '#e8ecf5', 13);
+    if(s.phase === 'run') label(ctx, `speed ${cur.v.toFixed(2)} m/s`, W - 12, 26, '#ffd479', 14, 'right');
+  }
+
+  if(!demo){
+    const sync3 = () => { p.air = +$('#air', root).value; p.cargo = +$('#cargo', root).value; syncUI(); if(s.phase !== 'run'){ s.traj = null; s.phase = 'idle'; s.idx = 0; renderData(); } };
+    $('#air', root).oninput = sync3; $('#cargo', root).oninput = sync3;
+    $('#run', root).onclick = () => run();
+  }
+  renderData();
+  const stop = loop(update, draw);
+  return {run, destroy: stop};
+}
+
+/* ======================================================================
+   LEVEL CONTENT
+   ====================================================================== */
+const LEVELS = {
+  1: {
+    k:'franklin', title:'The Crash Lab', law:'1st Law · Inertia', mount:mountLab1,
+    intro:[
+      ['franklin', "Welcome to the Crash Lab. I'm Franklin, and I test how vehicles protect people. Our test dummy today is Crash Test Carl."],
+      ['michael',  "Newton's First Law: an object keeps doing what it is doing, staying still or moving at a steady speed in a straight line, unless an unbalanced force acts on it. We call this <b>inertia</b>."],
+      ['trevor',   "Translation: when the car stops, your body does NOT want to stop. Please test it on the dummy and not on yourself."]
+    ],
+    objective:'Run crash tests with and without a seatbelt, and find out what happens to the dummy.',
+    tasks:[
+      {id:'nobelt', text:'Run a crash test with the seatbelt OFF.'},
+      {id:'belt',   text:'Run a crash test with the seatbelt ON.'},
+      {id:'fast',   text:'Test at 40 km/h or faster with the seatbelt OFF and read the impact speed.'}
+    ],
+    hint:'Watch the dummy, not the car. What is pushing the dummy forward? (Hint: nothing is. The dummy just keeps going.)',
+    quiz:[
+      {where:'Transportation', q:'A bus brakes suddenly and standing passengers lurch forward. Why?',
+       o:['The brakes push the passengers forward.', "Their bodies tend to keep moving at the bus's earlier speed (inertia).", 'Gravity pulls them toward the front of the bus.'], a:1,
+       why:'No force pushes them forward. The bus slows down, but their bodies keep the motion they already had.'},
+      {where:'Sports', q:'A skateboarder hits a curb. The board stops but the skater flies forward. Which idea explains this?',
+       o:['Heavier things fall faster.', 'Every action has an equal and opposite reaction.', 'A moving object keeps moving unless an unbalanced force acts on it.'], a:2,
+       why:"The curb stops the board, but no force stops the skater's body, so the body keeps moving forward."},
+      {where:'Everyday life', q:'A magician pulls a tablecloth out very quickly and the plates stay in place. Why?',
+       o:['The plates have inertia, so they resist a sudden change in their motion.', 'The plates are too light to feel any force.', 'The tablecloth has no friction at all.'], a:0,
+       why:'A very quick pull gives friction almost no time to move the plates, and the plates resist the change (inertia).'}
+    ],
+    sum:`<ul class="tight"><li>When the car stopped, the unbelted dummy kept moving forward at the car's old speed. That is <b>inertia</b>.</li>
+      <li>The <b>seatbelt</b> is the unbalanced force that slows the dummy together with the car.</li>
+      <li>The faster the car, the harder the dummy hits (more speed to lose).</li></ul>`,
+    outro:'Always buckle up. A seatbelt is inertia protection you can wear.'
+  },
+  2: {
+    k:'michael', title:'The Cart Race', law:'2nd Law · F = m × a', mount:mountLab2,
+    intro:[
+      ['michael',  "Mission two. I'm Michael, physicist and chief cart-pusher. The Second Law says acceleration depends on the <b>net force</b> and the <b>mass</b>: <span class='eq'>a = F<sub>net</sub> ÷ m</span>."],
+      ['franklin', "Think of a soccer ball and a bowling ball. Same kick, very different result."],
+      ['trevor',   "Grocery shopping is just physics with snacks. Load up cart B and see who wins."]
+    ],
+    objective:'Race an empty cart against a loaded cart. Then give the loaded cart the push it needs to keep up.',
+    tasks:[
+      {id:'same',  text:'Push both carts with the SAME force (cart B must carry 3 or more bags).'},
+      {id:'match', text:'Make cart B keep up: get both accelerations within 0.1 m/s² of each other.'},
+      {id:'weak',  text:'Try a push of 6 N or less. What happens to the net force?'}
+    ],
+    hint:'Friction takes 6 N away from every push. For a match, use F = m × a + 6. Example: cart A with 20 N has a = 1.4 m/s². Cart B with 3 bags is 25 kg, so it needs about 41 N.',
+    quiz:[
+      {where:'Sports', q:'You kick a soccer ball and a bowling ball with the same force. Which gets the bigger acceleration?',
+       o:['The bowling ball', 'The soccer ball', 'Both the same'], a:1,
+       why:'Same force, less mass means more acceleration (a = F ÷ m).'},
+      {where:'Transportation', q:'An empty truck and a fully loaded truck have the same engine force. Which takes longer to reach 60 km/h?',
+       o:['The empty truck', 'The loaded truck', 'They take the same time'], a:1,
+       why:'The loaded truck has more mass, so the same force gives it a smaller acceleration.'},
+      {where:'Everyday life', q:'You want your 10 kg cart to accelerate twice as much (friction ignored). What should you do?',
+       o:['Double the force', 'Halve the force', 'Double the mass'], a:0,
+       why:'Acceleration is proportional to net force: double F, double a.'}
+    ],
+    sum:`<ul class="tight"><li>With the <b>same push</b>, the heavy cart accelerated less. Three times the mass gave one third of the acceleration.</li>
+      <li>Only the <b>net force</b> counts: push minus friction. A push of 6 N or less gave no motion.</li>
+      <li>To match accelerations, force must grow in proportion to mass: <span class="eq">F = m × a</span>.</li></ul>`,
+    outro:'Heavy loads need bigger forces. That is why trucks have big engines.'
+  },
+  3: {
+    k:'trevor', title:'The Balloon Rocket', law:'3rd Law · Action and Reaction', mount:mountLab3,
+    intro:[
+      ['trevor',   "Balloon cars! I'm Trevor, and I build things that go whoosh."],
+      ['michael',  "The Third Law: forces come in pairs. When object A pushes on object B, B pushes back on A with an <b>equal force in the opposite direction</b>."],
+      ['franklin', "That is how swimmers move forward by pushing water backward. It is also how rockets fly."]
+    ],
+    objective:'Launch the balloon car and park it in the green zone by choosing the right amount of air and cargo.',
+    tasks:[
+      {id:'launch',  text:'Launch the balloon car and watch the action and reaction arrows.'},
+      {id:'park',    text:'Stop the car inside the green zone (7 to 9 m).'},
+      {id:'compare', text:'Launch with 0 cargo, then launch with 2 or more cargo blocks using the same amount of air.'}
+    ],
+    hint:'The balloon pushes air backward, and the air pushes the balloon forward. Extra cargo adds mass, so the same pair of forces gives a smaller acceleration. Try 4 air with no cargo, or 5 air with 3 cargo.',
+    quiz:[
+      {where:'Sports', q:'A swimmer pushes water backward with her hands and moves forward. Why?',
+       o:['The water pushes the swimmer forward with an equal force (reaction).', 'The water is lighter than the swimmer.', 'Her hands create energy from nothing.'], a:0,
+       why:'She pushes the water back (action) and the water pushes her forward (reaction).'},
+      {where:'Transportation', q:'A rocket goes up because it pushes hot gas downward. What is the reaction force?',
+       o:['Gravity pulling the rocket down', 'The gas pushing the rocket upward', 'Air resistance'], a:1,
+       why:'Rocket pushes gas down (action). Gas pushes rocket up (reaction).'},
+      {where:'Everyday life', q:'You jump from a small boat to the dock and the boat slides backward. Why?',
+       o:['The dock pulls the boat.', 'You push the boat backward, so the boat pushes you forward with an equal force.', 'The boat is heavier than you.'], a:1,
+       why:'Your push on the boat and the boat push on you form a pair: equal in size, opposite in direction.'}
+    ],
+    sum:`<ul class="tight"><li>The balloon pushed air <b>backward</b> (action) and the air pushed the balloon <b>forward</b> (reaction). Both arrows were the same size.</li>
+      <li>The two forces act on <b>different objects</b>, so they do not cancel.</li>
+      <li>More mass meant less acceleration. That is the Second Law working together with the Third Law.</li></ul>`,
+    outro:'Every push has a push back. Now you know why rockets work.'
+  }
+};
+
+/* ======================================================================
+   SCREENS
+   ====================================================================== */
+function screenTitle(){
+  show(`<section class="hero fx">
+    <div class="eyebrow">Science · Forces and Motion</div>
+    <h1>Newton's Workshop</h1>
+    <p class="lead">Test, push and launch your way through Newton's Three Laws of Motion with road safety, sports, shopping and transportation. Built by a three-person lab team.</p>
+    <div class="crew">
+      <div class="crewcard"><div class="nm franklin">Franklin</div><div class="rl">Safety tester</div><p>Crashes dummies so people don't get hurt.</p></div>
+      <div class="crewcard"><div class="nm michael">Michael</div><div class="rl">Physicist</div><p>Explains why things move the way they do.</p></div>
+      <div class="crewcard"><div class="nm trevor">Trevor</div><div class="rl">Builder</div><p>Builds things that go whoosh.</p></div>
+    </div>
+    <div class="btnrow"><button class="primary" id="go">Start the missions ▶</button><button id="demo">🎬 Watch the demo</button><button id="sci">📘 Science notes</button></div>
+  </section>`, root => {
+    $('#go', root).onclick = screenMenu; $('#demo', root).onclick = () => screenDemo(0); $('#sci', root).onclick = screenScience;
+  });
+}
+
+function screenMenu(){
+  const lv = [
+    {n:1, k:'franklin', t:LEVELS[1].title, law:'1st Law · Inertia', d:'Road safety and transportation: what really happens in a sudden stop?'},
+    {n:2, k:'michael',  t:LEVELS[2].title, law:'2nd Law · F = m × a', d:'Everyday life and sports: why do heavy things speed up slowly?'},
+    {n:3, k:'trevor',   t:LEVELS[3].title, law:'3rd Law · Action and Reaction', d:'Sports and transportation: how do swimmers and rockets move?'}
+  ];
+  show(`<h2 class="fx">Choose a mission</h2>
+    <div class="cards">${lv.map(l => `<button class="card ${l.k} fx" data-n="${l.n}">
+      <div class="n ${l.k}">Mission ${l.n} · ${CH[l.k].name}</div><div class="t">${l.t}</div>
+      <div class="n" style="color:var(--dim)">${l.law}</div><div class="d">${l.d}</div>
+      <div class="st">${'★'.repeat(prog.stars[l.n - 1])}${'☆'.repeat(3 - prog.stars[l.n - 1])}</div></button>`).join('')}</div>
+    <div class="btnrow"><button id="demo">🎬 Watch the demo</button><button id="sci">📘 Science notes</button><button id="reset">Reset stars</button></div>`, root => {
+    root.querySelectorAll('.card').forEach(b => b.onclick = () => screenBrief(+b.dataset.n));
+    $('#demo', root).onclick = () => screenDemo(0); $('#sci', root).onclick = screenScience;
+    $('#reset', root).onclick = () => { prog = {stars:[0, 0, 0]}; saveProg(); screenMenu(); };
+  });
+}
+
+function screenBrief(n){
+  const L = LEVELS[n];
+  show(`<div class="lvhead"><span class="tag ${L.k}">Mission ${n} · ${L.law}</span></div><h2>${L.title}</h2>
+    ${L.intro.map(i => say(i[0], i[1])).join('')}
+    <div class="panel"><h3>Your objective</h3><p>${L.objective}</p></div>
+    <div class="btnrow"><button class="primary" id="go">Start the lab ▶</button><button id="back">Back</button></div>`, root => {
+    $('#go', root).onclick = () => screenLab(n); $('#back', root).onclick = screenMenu;
+  });
+}
+
+function screenLab(n){
+  const L = LEVELS[n];
+  show(`<div class="lvhead"><span class="tag ${L.k}">Mission ${n} · ${L.law}</span></div><h2>${L.title}</h2>
+    <div id="lab"></div>
+    <div class="panel"><h3>Mission tasks</h3>
+      <ul id="tasks">${L.tasks.map(t => `<li id="t-${t.id}"><span class="chk">○</span>${t.text}</li>`).join('')}</ul>
+      <div class="hintbox">${L.hint}</div>
+      <div class="btnrow"><button class="primary" id="next" disabled>Real-Life Check →</button></div></div>`, root => {
+    const finished = new Set();
+    const onTask = id => {
+      if(finished.has(id)) return;
+      const li = $('#t-' + id, root); if(!li) return;
+      finished.add(id); li.classList.add('done'); $('.chk', li).textContent = '✔';
+      if(finished.size === L.tasks.length){ const b = $('#next', root); b.disabled = false; b.classList.add('pulse'); }
+    };
+    const lab = L.mount($('#lab', root), {onTask});
+    $('#next', root).onclick = () => screenQuiz(n);
+    return () => lab.destroy();
+  });
+}
+
+function screenQuiz(n){
+  const L = LEVELS[n]; let i = 0, score = 0;
+  const render = () => {
+    const q = L.quiz[i];
+    show(`<div class="lvhead"><span class="tag ${L.k}">Real-Life Check ${i + 1} / ${L.quiz.length}</span></div>
+      <div class="panel"><div class="where">${q.where}</div><h3>${q.q}</h3>
+      <div class="opts">${q.o.map((t, j) => `<button class="opt" data-j="${j}">${t}</button>`).join('')}</div><div id="fb"></div></div>`, root => {
+      let answered = false;
+      root.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+        if(answered) return; answered = true;
+        const j = +b.dataset.j, ok = j === q.a; if(ok) score++;
+        root.querySelectorAll('.opt').forEach((x, idx) => { x.disabled = true; if(idx === q.a) x.classList.add('right'); else if(x === b) x.classList.add('wrong'); });
+        $('#fb', root).innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><b>${ok ? 'Correct!' : 'Not quite.'}</b> ${q.why}</div>
+          <div class="btnrow"><button class="primary" id="cont">${i < L.quiz.length - 1 ? 'Next question →' : 'See results →'}</button></div>`;
+        $('#cont', root).onclick = () => { i++; if(i < L.quiz.length) render(); else screenResult(n, score); };
+      });
+    });
+  };
+  render();
+}
+
+function screenResult(n, score){
+  const L = LEVELS[n], stars = 1 + (score >= 2 ? 1 : 0) + (score === 3 ? 1 : 0);
+  prog.stars[n - 1] = Math.max(prog.stars[n - 1], stars); saveProg();
+  show(`<div class="lvhead"><span class="tag ${L.k}">Mission ${n} complete</span></div>
+    <div class="stars fx">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+    <div class="panel"><p>Real-Life Check: <b>${score} / ${L.quiz.length}</b> correct.</p><h3>What you discovered</h3>${L.sum}${say(L.k, L.outro)}</div>
+    <div class="btnrow"><button class="primary" id="nx">${n < 3 ? 'Next mission →' : 'Finish →'}</button><button id="rt">Retry the check</button><button id="mn">Menu</button></div>`, root => {
+    $('#nx', root).onclick = () => n < 3 ? screenBrief(n + 1) : screenEnd();
+    $('#rt', root).onclick = () => screenQuiz(n); $('#mn', root).onclick = screenMenu;
+  });
+}
+
+function screenEnd(){
+  show(`<h2 class="fx">Workshop complete!</h2>
+    <div class="stars fx">★ ${totalStars()} / 9</div>
+    ${say('franklin', 'Seatbelts on, everyone. <b>Inertia</b> is real.')}
+    ${say('michael', 'And force, mass and acceleration are connected by <span class="eq">F = m × a</span>.')}
+    ${say('trevor', 'Plus, every action has an equal and opposite reaction. Now go build something that goes whoosh!')}
+    <div class="btnrow"><button class="primary" id="mn">Menu</button><button id="sci">📘 Science notes</button><button id="demo">🎬 Watch the demo</button></div>`, root => {
+    $('#mn', root).onclick = screenMenu; $('#sci', root).onclick = screenScience; $('#demo', root).onclick = () => screenDemo(0);
+  });
+}
+
+function screenScience(){
+  show(`<h2>Science notes</h2>
+    <p class="lead">What this game demonstrates, and the science behind it.</p>
+    <div class="panel"><div class="law"><h3 class="franklin">1st Law · Inertia</h3>
+      <p>An object at rest stays at rest, and an object in motion keeps moving at the same speed in a straight line, unless an <b>unbalanced force</b> acts on it. Mass measures how much an object resists changes in its motion.</p>
+      <p><b>In the game:</b> the crash-test dummy keeps moving forward when the car stops. Only the seatbelt or the dashboard supplies a force to stop it.</p>
+      <p><b>Real life:</b> passengers lurching in a braking bus, a skater flying off a stopped board, a tablecloth pulled from under plates.</p></div></div>
+    <div class="panel"><div class="law"><h3 class="michael">2nd Law · F = m × a</h3>
+      <p>The acceleration of an object depends directly on the <b>net force</b> acting on it and inversely on its <b>mass</b>: <span class="eq">a = F<sub>net</sub> ÷ m</span>. The direction of the acceleration is the direction of the net force. Net force means all forces added together, such as push minus friction.</p>
+      <p><b>In the game:</b> an empty cart and a loaded cart get the same push. The loaded cart has three times the mass and one third of the acceleration. A push smaller than friction gives zero net force.</p>
+      <p><b>Real life:</b> a soccer ball compared with a bowling ball, an empty truck compared with a loaded truck.</p></div></div>
+    <div class="panel"><div class="law"><h3 class="trevor">3rd Law · Action and Reaction</h3>
+      <p>When one object exerts a force on a second object, the second exerts a force back on the first that is <b>equal in size and opposite in direction</b>. The two forces act on different objects, so they do not cancel each other.</p>
+      <p><b>In the game:</b> the balloon pushes air backward and the air pushes the balloon car forward. More mass on the car means less acceleration from the same push.</p>
+      <p><b>Real life:</b> swimming, rowing, rockets, jumping off a boat.</p></div></div>
+    <div class="panel"><h3>Common misconceptions this game addresses</h3>
+      <ul class="tight"><li>“Something must push the dummy forward.” No. Without a force, the dummy just keeps its motion.</li>
+      <li>“Heavier things speed up faster.” No. For the same force, heavier things accelerate less.</li>
+      <li>“Action and reaction cancel out.” No. They act on different objects.</li></ul></div>
+    <div class="panel"><h3>About the numbers</h3>
+      <p>The game uses simplified physics: constant forces, a fixed rolling friction (6 N per cart, 0.08 N for the balloon car), a car that stops in 0.2 s, and a 75 kg dummy. Distances and speeds are calculated from <span class="eq">a = F ÷ m</span> and the equations of motion, so you can check them by hand.</p></div>
+    <div class="btnrow"><button class="primary" id="mn">Menu</button></div>`, root => { $('#mn', root).onclick = screenMenu; });
+}
+
+/* ---------- DEMO: a guided tour of all three laws ---------- */
+const DEMO = [
+  {n:1, k:'franklin', title:'1st Law · Inertia (road safety)', mount:mountLab1, intro:'Press the buttons to run two crash tests at 40 km/h.', steps:[
+    {btn:'▶ Test 1: no seatbelt', act:l => l.run({kmh:40, belt:false}), cap:"The barrier stops the car, but nothing stops the dummy. It keeps moving at the car's old speed until the dashboard stops it. That is inertia."},
+    {btn:'▶ Test 2: with seatbelt', act:l => l.run({kmh:40, belt:true}), cap:'The belt applies an unbalanced force that slows the dummy together with the car, so the dummy is safe.'}
+  ]},
+  {n:2, k:'michael', title:'2nd Law · F = m × a (everyday life)', mount:mountLab2, intro:'Press the buttons to push two carts.', steps:[
+    {btn:'▶ Same 30 N push on both', act:l => l.run({FA:30, items:4, FB:30}), cap:'Cart B has three times the mass (30 kg vs 10 kg), so with the same net force its acceleration is one third. Compare 2.40 and 0.80 m/s².'},
+    {btn:'▶ Give cart B the push it needs', act:l => l.run({FA:20, items:3, FB:41}), cap:'To accelerate the heavier cart as much as the light one, the net force must grow in proportion to its mass. Now both accelerate at 1.40 m/s².'}
+  ]},
+  {n:3, k:'trevor', title:'3rd Law · Action and reaction (transportation)', mount:mountLab3, intro:'Press the buttons to launch the balloon car.', steps:[
+    {btn:'▶ Launch with 3 air, no cargo', act:l => l.run({air:3, cargo:0}), cap:'Action: the balloon pushes air backward. Reaction: the air pushes the balloon and car forward with an equal force. The green and orange arrows are the same size.'},
+    {btn:'▶ Same air, 3 cargo blocks', act:l => l.run({air:3, cargo:3}), cap:'The same pair of forces acts, but more mass means less acceleration (2nd Law), so the car travels a shorter distance.'}
+  ]}
+];
+
+function screenDemo(i){
+  const D = DEMO[i];
+  show(`<div class="lvhead"><span class="tag ${D.k}">Demo ${i + 1} of 3</span></div><h2>${D.title}</h2>
+    <div id="lab"></div>
+    <div class="panel"><p><small>${D.intro}</small></p>
+      <div class="btnrow">${D.steps.map((s, j) => `<button class="step" data-j="${j}">${s.btn}</button>`).join('')}</div>
+      <div class="hintbox caption" id="cap">Press a button above to start.</div></div>
+    <div class="btnrow">${i > 0 ? '<button id="prev">← Previous law</button>' : ''}
+      ${i < 2 ? '<button class="primary" id="nxt">Next law →</button>' : '<button class="primary" id="mn">Finish the demo</button>'}</div>`, root => {
+    const lab = D.mount($('#lab', root), {demo:true});
+    root.querySelectorAll('.step').forEach(b => b.onclick = () => { const st = D.steps[+b.dataset.j]; st.act(lab); $('#cap', root).textContent = st.cap; });
+    const pv = $('#prev', root), nx = $('#nxt', root), mn = $('#mn', root);
+    if(pv) pv.onclick = () => screenDemo(i - 1);
+    if(nx) nx.onclick = () => screenDemo(i + 1);
+    if(mn) mn.onclick = screenMenu;
+    return () => lab.destroy();
+  });
+}
+
+/* ---------- start ---------- */
+$('#homeBtn').onclick = screenMenu;
+$('#brand').onclick = screenTitle;
+screenTitle();
+</script>
+</body>
+</html>
